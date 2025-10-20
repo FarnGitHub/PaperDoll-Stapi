@@ -39,6 +39,7 @@ public class PaperDoll {
             GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
 
             GL11.glTranslatef(0.0F, player.standingEyeHeight, 0.0F);
+            GL11.glColor3f(1.0F, 1.0F, 1.0F);
             EntityRenderDispatcher.INSTANCE.render(player, 0.0D, 0.0D, 0.0D, 0, tick);
 
             GL11.glEnable(3042);
