@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "paper_doll",
+  "version": "${version}",
+
+  "name": "Paper Doll",
+  "description": "Render a player entity on the screen",
+  "authors": [
+    "farnfarn02",
+    "TartaricAcid",
+    "LucunJid"
+  ],
+
+  "license": "MIT",
+  "icon": "farn/paperdoll/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "stationapi:event_bus_client": [
+      "farn.paperdoll.PaperDoll"
+    ],
+    "gcapi3": [
+      "farn.paperdoll.PaperDollConfig"
+    ]
+  },
+  "mixins": [
+    "paperdoll.mixins.json"
+  ],
+  "depends": {
+    "minecraft": "1.0.0-beta.7.3"
+  }
+}
