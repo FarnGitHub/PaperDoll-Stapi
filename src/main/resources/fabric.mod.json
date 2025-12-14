@@ -14,17 +14,17 @@
   "license": "MIT",
   "icon": "farn/paperdoll/icon.png",
   "environment": "client",
-  "entrypoints": {
-    "stationapi:event_bus_client": [
-      "farn.paperdoll.PaperDoll"
-    ],
-    "gcapi3": [
-      "farn.paperdoll.PaperDollConfig"
-    ]
-  },
   "mixins": [
     "paperdoll.mixins.json"
   ],
+  "entrypoints": {
+    "stationapi:event_bus_client": [
+      "farn.paperdoll.PaperDollLogger"
+    ],
+    "modmenu": [
+      "farn.paperdoll.modmenu.ModMenuHandler"
+    ]
+  },
   "depends": {
     "minecraft": "1.0.0-beta.7.3"
   }

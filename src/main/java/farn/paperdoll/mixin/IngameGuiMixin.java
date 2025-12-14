@@ -17,6 +17,11 @@ public class IngameGuiMixin {
 
     @Inject(method="render", at = @At("TAIL"))
     public void paperdoll_afterUiRender(float tick, boolean screenOpen, int mouseX, int mouseY, CallbackInfo ci) {
-        PaperDoll.renderPaperDoll(tick, minecraft.player);
+        PaperDoll.renderPaperDoll(tick, minecraft);
+    }
+
+    @Inject(method="<clinit>", at = @At("TAIL"))
+    private static void paperdoll_staticInit(CallbackInfo ci) {
+        PaperDoll.init();
     }
 }
