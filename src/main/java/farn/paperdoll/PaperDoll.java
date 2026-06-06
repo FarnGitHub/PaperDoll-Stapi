@@ -95,6 +95,7 @@ public class PaperDoll {
                     option.value = option.defaultVal;
                 }
             }
+            enabled = prop.getProperty("ENABLED", "true").equals("true");
         } catch (Exception e) {
             error("Fail to apply option for paperDoll.cfg: " + e);
         }
@@ -104,6 +105,7 @@ public class PaperDoll {
         try (PrintWriter writer = new PrintWriter(new FileWriter(optionsFile))) {
             for(Options option : Options.values())
                 writer.println(option.name() + "=" + option.value);
+            writer.println("ENABLED=" + enabled);
         } catch (Exception e) {
             error("Fail to write option for paperDoll.cfg: " + e);
         }

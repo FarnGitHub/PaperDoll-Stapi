@@ -15,6 +15,5 @@ public enum Options {
         this.displayName = displayName;
         this.defaultVal = value;
         this.value = this.defaultVal;
-
     }
 }
