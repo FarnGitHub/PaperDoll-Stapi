@@ -1,0 +1,10 @@
+paper_doll.config_screen.title=Paper Doll Config
+paper_doll.config_screen.reset=Reset
+paper_doll.config_screen.enabled.on=Enabled: §aON
+paper_doll.config_screen.enabled.off=Enabled: §cOFF
+paper_doll.config_screen.x=X Multiplier
+paper_doll.config_screen.y=Y Multiplier
+paper_doll.config_screen.scale=Scale
+paper_doll.config_screen.yaw=Yaw Offset
+
+

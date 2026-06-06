@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.ints.Int2ReferenceArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ReferenceMap;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.resource.language.TranslationStorage;
 import org.lwjgl.input.Keyboard;
 
 import java.util.function.Consumer;
@@ -28,8 +29,8 @@ public class PaperDollScreen extends Screen {
 			option2Widget.put(option.ordinal(), widget);
 		}
 		this.buttons.add(new ButtonWidget(101, this.width / 2 - 100, this.height / 4 + 120, 100,20, paperDollEnabled()));
-		this.buttons.add(new ButtonWidget(102, this.width / 2, this.height / 4 + 120, 100,20, "Reset"));
-		this.buttons.add(new ButtonWidget(100, this.width / 2 - 100, this.height / 4 + 144, "Done"));
+		this.buttons.add(new ButtonWidget(102, this.width / 2, this.height / 4 + 120, 100,20, PaperDoll.translate("reset","Reset")));
+		this.buttons.add(new ButtonWidget(100, this.width / 2 - 100, this.height / 4 + 144, TranslationStorage.getInstance().get("gui.done")));
 	}
 
 	public void removed() {
@@ -38,13 +39,16 @@ public class PaperDollScreen extends Screen {
 	}
 
 	protected void buttonClicked(ButtonWidget button) {
-		if (button.id == 101) {
-			PaperDoll.enabled = !PaperDoll.enabled;
-			button.text = paperDollEnabled();
-		} else if(button.id == 102) {
-			saveOptions(true);
-		} else if(button.id == 100){
-			this.minecraft.setScreen(this.parent);
+		switch (button.id) {
+			case 100:
+				this.minecraft.setScreen(this.parent);
+				break;
+			case 101:
+				PaperDoll.enabled = !PaperDoll.enabled;
+				button.text = paperDollEnabled();
+				break;
+			case 102:
+				saveOptions(true);
 		}
 	}
 
@@ -57,7 +61,7 @@ public class PaperDollScreen extends Screen {
 				option.value = e.getValue().getValue();
 			e.getValue().setValue(option.value);
 		});
-		PaperDoll.applyOptions(true);
+		PaperDoll.readOptions(true);
 	}
 
 	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
@@ -76,11 +80,11 @@ public class PaperDollScreen extends Screen {
 
 	public void render(int mouseX, int mouseY, float tickDelta) {
 		this.renderBackground();
-		this.drawCenteredTextWithShadow(this.textRenderer, "Paper Doll Config", this.width / 2, 20, 16777215);
+		this.drawCenteredTextWithShadow(this.textRenderer, PaperDoll.translate("title","Paper Doll Config"), this.width / 2, 20, 16777215);
 		super.render(mouseX, mouseY, tickDelta);
 		eachOption(entry -> {
 			Options option = Options.values()[entry.getIntKey()];
-			this.drawTextWithShadow(this.textRenderer, option.displayName, this.width / 2 - 100, entry.getValue().y - 12, 16777215);
+			this.drawTextWithShadow(this.textRenderer, PaperDoll.translate(option.langKey, option.displayName), this.width / 2 - 100, entry.getValue().y - 12, 16777215);
 			entry.getValue().render();
 		});
 	}
@@ -90,7 +94,10 @@ public class PaperDollScreen extends Screen {
 	}
 
 	private String paperDollEnabled() {
-		return "Enabled: " + (PaperDoll.enabled ? "§aTRUE" : "§cFALSE");
+		return PaperDoll.translate(
+				PaperDoll.enabled ? "enabled.on" : "enabled.off",
+				"Enabled: " + (PaperDoll.enabled ? "§aON" : "§cOFF")
+		);
 	}
 
 }

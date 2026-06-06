@@ -10,7 +10,7 @@
     "LucunJid"
   ],
   "license": "MIT",
-  "icon": "farn/paperdoll/icon.png",
+  "icon": "assets/paper_doll/icon.png",
   "environment": "client",
   "mixins": [
     "paperdoll.mixins.json"

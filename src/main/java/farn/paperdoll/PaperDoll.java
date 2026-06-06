@@ -5,6 +5,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.resource.language.TranslationStorage;
 import net.minecraft.client.util.ScreenScaler;
 import org.lwjgl.opengl.GL11;
 
@@ -21,21 +22,24 @@ public class PaperDoll {
     public static final File optionsFile = new File(FabricLoader.getInstance().getConfigDir().toFile(), "paper_doll.properties");
 
     public static boolean enabled = true;
-    public static boolean init = false;
     public static boolean stapiLoad = false;
+
+    static {
+        readOptions(false);
+    }
 
     public static void renderPaperDoll(float tick, Minecraft mc) {
         if(!enabled || mc.player == null) return;
         try {
             ScreenScaler scaler = new ScreenScaler(mc.options, mc.displayWidth, mc.displayHeight);
-            float newScale = getScale() * scaler.getScaledWidth();
+            float newScale = scale() * scaler.getScaledWidth();
             GL11.glEnable(3042);
             GL11.glEnable(GL11.GL_COLOR_MATERIAL);
             GL11.glPushMatrix();
-            GL11.glTranslatef(getX() * scaler.getScaledWidth(), getY() * scaler.getScaledHeight(), 50.0F);
+            GL11.glTranslatef(x() * scaler.getScaledWidth(), y() * scaler.getScaledHeight(), 50.0F);
             GL11.glScalef(-newScale, newScale, newScale);
             GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(mc.player.yaw + getYawOffset(), 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(mc.player.yaw + yaw(), 0.0F, 1.0F, 0.0F);
 
             GL11.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
             Lighting.turnOn();
@@ -53,36 +57,23 @@ public class PaperDoll {
         }
     }
 
-    public static float getX() {
+    public static float x() {
         return Options.X.value;
     }
 
-    public static float getY() {
+    public static float y() {
         return Options.Y.value;
     }
 
-    public static float getScale() {
+    public static float scale() {
         return Options.SCALE.value;
     }
 
-    public static float getYawOffset() {
+    public static float yaw() {
         return Options.YAW.value;
     }
 
-    public static void init() {
-        if(!init) {
-            init = true;
-            putDefaultOption();
-            applyOptions(false);
-        }
-    }
-
-    public static void putDefaultOption() {
-        for(Options option : Options.values())
-            option.value = option.defaultVal;
-    }
-
-    public static void applyOptions(boolean forceWrite) {
+    public static void readOptions(boolean forceWrite) {
         if (forceWrite || !optionsFile.exists())
             writeOptions();
 
@@ -117,6 +108,13 @@ public class PaperDoll {
             PaperDollStapi.LOGGER.error(text);
         else
             System.out.println(text);
+    }
+
+    public static String translate(String key, String defName) {
+        if(stapiLoad)
+            return TranslationStorage.getInstance().get("paper_doll.config_screen." + key);
+        else
+            return defName;
     }
 
 }
