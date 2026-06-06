@@ -16,13 +16,14 @@
     "paperdoll.mixins.json"
   ],
   "entrypoints": {
-    "stationapi:event_bus_client": [
-      "farn.paperdoll.PaperDollStapi"
+    "client": [
+      "farn.paperdoll.PaperDoll"
     ],
     "modmenu": [
       "farn.paperdoll.modmenu.ModMenuHandler"
     ]
   },
+  "accessWidener": "paperdoll.accessWidener",
   "depends": {
     "minecraft": "1.0.0-beta.7.3"
   }

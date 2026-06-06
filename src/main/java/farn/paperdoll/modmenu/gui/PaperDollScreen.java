@@ -2,18 +2,18 @@ package farn.paperdoll.modmenu.gui;
 
 import farn.paperdoll.PaperDoll;
 import farn.paperdoll.modmenu.Options;
-import it.unimi.dsi.fastutil.ints.Int2ReferenceArrayMap;
-import it.unimi.dsi.fastutil.ints.Int2ReferenceMap;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.TranslationStorage;
 import org.lwjgl.input.Keyboard;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 
 public class PaperDollScreen extends Screen {
 	private final Screen parent;
-	private final Int2ReferenceArrayMap<FloatWidget> option2Widget = new Int2ReferenceArrayMap<>();
+	private final List<FloatWidget> widgetList = new ArrayList<>();
 
 	public PaperDollScreen(Screen screen) {
 		super();
@@ -25,12 +25,31 @@ public class PaperDollScreen extends Screen {
 	public void init() {
 		this.buttons.clear();
 		for(Options option : Options.values()) {
-			FloatWidget widget = new FloatWidget(this, this.width / 2 - 100, this.height / 4 - 48 + ((option.ordinal() + 1) * 30 + 15), option.value);
-			option2Widget.put(option.ordinal(), widget);
+			int widgetOffset = (option.ordinal() + 1) * 30 + 15;
+			FloatWidget widget = new FloatWidget(
+					this,
+					this.width / 2 - 100,
+					this.height / 4 - 48 + widgetOffset,
+					option
+			);
+			widgetList.add(widget);
 		}
-		this.buttons.add(new ButtonWidget(101, this.width / 2 - 100, this.height / 4 + 120, 100,20, paperDollEnabled()));
-		this.buttons.add(new ButtonWidget(102, this.width / 2, this.height / 4 + 120, 100,20, PaperDoll.translate("reset","Reset")));
-		this.buttons.add(new ButtonWidget(100, this.width / 2 - 100, this.height / 4 + 144, TranslationStorage.getInstance().get("gui.done")));
+		int centerX = this.width / 2;
+		int centerY = this.height / 4 + 120;
+		this.buttons.add(new ButtonWidget(
+				101, centerX - 100, centerY, 100,20,
+				paperDollEnabled())
+		);
+		this.buttons.add(new ButtonWidget(
+				102,
+				centerX, centerY, 100,20,
+				PaperDoll.translate("reset","Reset"))
+		);
+		this.buttons.add(new ButtonWidget(
+				100,
+				centerX - 100, centerY + 22,
+				TranslationStorage.getInstance().get("gui.done"))
+		);
 	}
 
 	public void removed() {
@@ -53,44 +72,39 @@ public class PaperDollScreen extends Screen {
 	}
 
 	private void saveOptions(boolean reset) {
-		eachOption(e -> {
-			Options option = Options.values()[e.getIntKey()];
-			if(reset)
-				option.value = option.defaultVal;
-			else
-				option.value = e.getValue().getValue();
-			e.getValue().setValue(option.value);
+		eachWidget(widget -> {
+			Options option = widget.option;
+			option.value = reset ? option.defaultVal : widget.getValue();
+			widget.setValue(option.value);
 		});
 		PaperDoll.readOptions(true);
 	}
 
-	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
-		super.mouseClicked(mouseX, mouseY, mouseButton);
-		eachOption(e ->
-				e.getValue().mouseClicked(mouseX, mouseY, mouseButton)
-		);
+	protected void mouseClicked(int x, int y, int mb) {
+		super.mouseClicked(x, y, mb);
+		eachWidget(widget -> widget.mouseClicked(x, y, mb));
 	}
 
 	protected void keyPressed(char chr, int key) {
 		super.keyPressed(chr, key);
-		eachOption(e ->
-				e.getValue().keyPressed(chr, key)
-		);
+		eachWidget(widget -> widget.keyPressed(chr, key));
 	}
 
-	public void render(int mouseX, int mouseY, float tickDelta) {
+	public void render(int x, int y, float tick) {
 		this.renderBackground();
-		this.drawCenteredTextWithShadow(this.textRenderer, PaperDoll.translate("title","Paper Doll Config"), this.width / 2, 20, 16777215);
-		super.render(mouseX, mouseY, tickDelta);
-		eachOption(entry -> {
-			Options option = Options.values()[entry.getIntKey()];
-			this.drawTextWithShadow(this.textRenderer, PaperDoll.translate(option.langKey, option.displayName), this.width / 2 - 100, entry.getValue().y - 12, 16777215);
-			entry.getValue().render();
-		});
+		this.drawCenteredTextWithShadow(
+				this.textRenderer,
+				PaperDoll.translate("title","Paper Doll Config"),
+				this.width / 2,
+				20,
+				16777215
+		);
+		super.render(x, y, tick);
+		eachWidget(FloatWidget::render);
 	}
 
-	private void eachOption(Consumer<Int2ReferenceMap.Entry<FloatWidget>> consumer) {
-		option2Widget.int2ReferenceEntrySet().fastForEach(consumer);
+	private void eachWidget(Consumer<FloatWidget> consumer) {
+		widgetList.forEach(consumer);
 	}
 
 	private String paperDollEnabled() {

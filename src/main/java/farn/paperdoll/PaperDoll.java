@@ -1,12 +1,15 @@
 package farn.paperdoll;
 
 import farn.paperdoll.modmenu.Options;
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.TranslationStorage;
 import net.minecraft.client.util.ScreenScaler;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 
 import java.io.File;
@@ -16,45 +19,46 @@ import java.io.PrintWriter;
 import java.util.Properties;
 
 
-public class PaperDoll {
+public class PaperDoll implements ClientModInitializer {
 
     public static final Properties prop = new Properties();
     public static final File optionsFile = new File(FabricLoader.getInstance().getConfigDir().toFile(), "paper_doll.properties");
+    public static Logger LOGGER = LogManager.getLogger("Paper Doll");
 
     public static boolean enabled = true;
-    public static boolean stapiLoad = false;
+    public static boolean stapiLoad = FabricLoader.getInstance().isModLoaded("stationapi");
 
-    static {
-        readOptions(false);
-    }
+    public static void render() {
+        if(!enabled || Minecraft.INSTANCE.player == null) return;
+        Minecraft mc = Minecraft.INSTANCE;
+        ScreenScaler scaler = new ScreenScaler(mc.options, mc.displayWidth, mc.displayHeight);
+        float newScale = scale() * scaler.getScaledWidth();
+        GL11.glEnable(3042);
+        GL11.glEnable(GL11.GL_COLOR_MATERIAL);
+        GL11.glPushMatrix();
+        GL11.glTranslatef(x() * scaler.getScaledWidth(), y() * scaler.getScaledHeight(), 50.0F);
+        GL11.glScalef(-newScale, newScale, newScale);
+        GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+        GL11.glRotatef(mc.player.yaw + yaw(), 0.0F, 1.0F, 0.0F);
 
-    public static void renderPaperDoll(float tick, Minecraft mc) {
-        if(!enabled || mc.player == null) return;
+        GL11.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
+        Lighting.turnOn();
+        GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
+
+        GL11.glTranslatef(0.0F, mc.player.standingEyeHeight, 0.0F);
+        GL11.glColor3f(1.0F, 1.0F, 1.0F);
         try {
-            ScreenScaler scaler = new ScreenScaler(mc.options, mc.displayWidth, mc.displayHeight);
-            float newScale = scale() * scaler.getScaledWidth();
-            GL11.glEnable(3042);
-            GL11.glEnable(GL11.GL_COLOR_MATERIAL);
-            GL11.glPushMatrix();
-            GL11.glTranslatef(x() * scaler.getScaledWidth(), y() * scaler.getScaledHeight(), 50.0F);
-            GL11.glScalef(-newScale, newScale, newScale);
-            GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glRotatef(mc.player.yaw + yaw(), 0.0F, 1.0F, 0.0F);
-
-            GL11.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
-            Lighting.turnOn();
-            GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
-
-            GL11.glTranslatef(0.0F, mc.player.standingEyeHeight, 0.0F);
-            GL11.glColor3f(1.0F, 1.0F, 1.0F);
-            EntityRenderDispatcher.INSTANCE.render(mc.player, 0.0D, 0.0D, 0.0D, 0, tick);
-
-            GL11.glEnable(3042);
-            GL11.glPopMatrix();
-            Lighting.turnOff();
-            GL11.glDisable(32826);
+            EntityRenderDispatcher.INSTANCE.render(
+                    mc.player,
+                    0.0D, 0.0D, 0.0D,
+                    0, 1.0F
+            );
         } catch (Exception ignored) {
         }
+        GL11.glEnable(3042);
+        GL11.glPopMatrix();
+        Lighting.turnOff();
+        GL11.glDisable(32826);
     }
 
     public static float x() {
@@ -83,12 +87,13 @@ public class PaperDoll {
                 try {
                     option.value = Float.parseFloat(prop.getProperty(option.name()));
                 } catch (NumberFormatException e) {
+                    LOGGER.warn("Unable to parse value for {}", option.displayName);
                     option.value = option.defaultVal;
                 }
             }
             enabled = prop.getProperty("ENABLED", "true").equals("true");
         } catch (Exception e) {
-            error("Fail to apply option for paperDoll.cfg: " + e);
+            LOGGER.error("Fail to apply option for paperDoll.cfg: {}", e);
         }
     }
 
@@ -98,23 +103,18 @@ public class PaperDoll {
                 writer.println(option.name() + "=" + option.value);
             writer.println("ENABLED=" + enabled);
         } catch (Exception e) {
-            error("Fail to write option for paperDoll.cfg: " + e);
+            LOGGER.error("Fail to write option for paperDoll.cfg: {}", e);
         }
 
     }
 
-    public static void error(Object text) {
-        if(stapiLoad)
-            PaperDollStapi.LOGGER.error(text);
-        else
-            System.out.println(text);
-    }
-
     public static String translate(String key, String defName) {
-        if(stapiLoad)
-            return TranslationStorage.getInstance().get("paper_doll.config_screen." + key);
-        else
-            return defName;
+        return stapiLoad ?
+                TranslationStorage.getInstance().get("paper_doll." + key) : defName;
     }
 
+    @Override
+    public void onInitializeClient() {
+        readOptions(false);
+    }
 }

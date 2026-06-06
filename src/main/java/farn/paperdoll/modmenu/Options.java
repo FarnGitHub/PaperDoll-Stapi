@@ -7,14 +7,14 @@ public enum Options {
     YAW("Yaw", "yaw",5.0F);
 
     public final String displayName;
-    public final String langKey;
+    public final String key;
     public final float defaultVal;
     @SuppressWarnings("NonFinalFieldInEnum")
     public float value;
 
-    Options(String displayName, String displayLName, float value) {
+    Options(String displayName, String key, float value) {
         this.displayName = displayName;
-        this.langKey = displayLName;
+        this.key = key;
         this.defaultVal = value;
         this.value = this.defaultVal;
     }

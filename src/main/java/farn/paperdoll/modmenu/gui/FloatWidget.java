@@ -1,15 +1,17 @@
 package farn.paperdoll.modmenu.gui;
 
+import farn.paperdoll.PaperDoll;
+import farn.paperdoll.modmenu.Options;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 
 public class FloatWidget extends TextFieldWidget {
-    final float defaultValue;
+    public final Options option;
 
-    public FloatWidget(Screen parent, int x, int y, float defaultValue) {
-        super(parent, Minecraft.INSTANCE.textRenderer, x, y, 200, 15, "" + defaultValue);
-        this.defaultValue = defaultValue;
+    public FloatWidget(Screen parent, int x, int y, Options option) {
+        super(parent, Minecraft.INSTANCE.textRenderer, x, y, 200, 15, "" + option.value);
+        this.option = option;
     }
 
     public void keyPressed(char character, int keyCode) {
@@ -38,18 +40,28 @@ public class FloatWidget extends TextFieldWidget {
                 this.text = this.text.substring(0, this.text.length() - 1);
             }
 
-            if ("0123456789.".indexOf(character) >= 0 && (this.text.length() < this.maxLength || this.maxLength == 0)) {
+            if ("0123456789.".indexOf(character) >= 0 &&
+               (this.text.length() < this.maxLength || this.maxLength == 0))
+            {
                 this.text = this.text + character;
             }
 
         }
     }
 
+    public void render() {
+        Minecraft.INSTANCE.textRenderer.drawWithShadow(
+                PaperDoll.translate(option.key, option.displayName),
+                this.x, this.y - 12, 16777215
+        );
+        super.render();
+    }
+
     public float getValue() {
         try {
             return Float.parseFloat(this.getText());
         } catch (NumberFormatException e) {
-            return defaultValue;
+            return option.value;
         }
     }
 
