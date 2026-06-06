@@ -11,6 +11,7 @@ import net.minecraft.client.util.ScreenScaler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -33,7 +34,7 @@ public class PaperDoll implements ClientModInitializer {
         Minecraft mc = Minecraft.INSTANCE;
         ScreenScaler scaler = new ScreenScaler(mc.options, mc.displayWidth, mc.displayHeight);
         float newScale = scale() * scaler.getScaledWidth();
-        GL11.glEnable(3042);
+        GL11.glEnable(GL11.GL_BLEND);
         GL11.glEnable(GL11.GL_COLOR_MATERIAL);
         GL11.glPushMatrix();
         GL11.glTranslatef(x() * scaler.getScaledWidth(), y() * scaler.getScaledHeight(), 50.0F);
@@ -55,10 +56,10 @@ public class PaperDoll implements ClientModInitializer {
             );
         } catch (Exception ignored) {
         }
-        GL11.glEnable(3042);
+        GL11.glEnable(GL11.GL_BLEND);
         GL11.glPopMatrix();
         Lighting.turnOff();
-        GL11.glDisable(32826);
+        GL11.glDisable(GL12.GL_RESCALE_NORMAL);
     }
 
     public static float x() {
