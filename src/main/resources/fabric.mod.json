@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "id": "paper_doll",
   "version": "${version}",
-
   "name": "Paper Doll",
   "description": "Render a player entity on the screen",
   "authors": [
@@ -10,7 +9,6 @@
     "TartaricAcid",
     "LucunJid"
   ],
-
   "license": "MIT",
   "icon": "farn/paperdoll/icon.png",
   "environment": "client",
@@ -19,7 +17,7 @@
   ],
   "entrypoints": {
     "stationapi:event_bus_client": [
-      "farn.paperdoll.PaperDollLogger"
+      "farn.paperdoll.PaperDollStapi"
     ],
     "modmenu": [
       "farn.paperdoll.modmenu.ModMenuHandler"

@@ -4,8 +4,7 @@
   "package": "farn.paperdoll.mixin",
   "compatibilityLevel": "JAVA_17",
   "client": [
-    "IngameGuiMixin",
-    "TextFieldWidgetAccessor"
+    "IngameGuiMixin"
   ],
   "injectors": {
     "defaultRequire": 1
